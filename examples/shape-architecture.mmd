@@ -1,0 +1,78 @@
+graph TD
+
+subgraph 接口层
+    ShapeNodeProps[ShapeNodeProps]
+    ShapeDefinition[ShapeDefinition]
+    InstancedShapeConfig[InstancedShapeConfig]
+    ShapePackManifest[ShapePackManifest]
+    ShapeDefinition -->|instanced| InstancedShapeConfig
+    ShapeDefinition -->|component| ShapeNodeProps
+    ShapePackManifest -->|shapes| ShapeDefinition
+end
+
+subgraph 注册中心
+    Registry[(Shape Registry)]
+    PackRegistry[(Pack Registry)]
+end
+
+ShapeDefinition --> Registry
+ShapePackManifest --> PackRegistry
+PackRegistry -->|批量调用| Registry
+
+subgraph basic形状
+    box[box - instanced]
+    sphere(sphere - instanced)
+    diamond{diamond}
+    cylinder[(cylinder - instanced)]
+end
+
+subgraph extended形状
+    cone[cone - instanced]
+    torus(torus)
+    roundedBox[rounded-box]
+    capsule[capsule]
+end
+
+subgraph 外部形状包
+    aws[aws shape pack]
+end
+
+Registry --> box
+Registry --> sphere
+Registry --> diamond
+Registry --> cylinder
+Registry --> cone
+Registry --> torus
+Registry --> roundedBox
+Registry --> capsule
+PackRegistry -.-> aws
+
+subgraph 渲染路径
+    FlowGraph3D[FlowGraph3D]
+    InstancedNodes[InstancedNodes]
+    ShapeGroup[ShapeGroup]
+    FlowNode3D[FlowNode3D]
+    ShapeDelegate[ShapeDelegate]
+    NodeLabel(NodeLabel)
+    SelectionWireframe(SelectionWireframe)
+    ResizeHandles(ResizeHandles)
+    PortHandles(PortHandles)
+end
+
+FlowGraph3D -->|instanced形状| InstancedNodes
+FlowGraph3D -->|非instanced形状| FlowNode3D
+InstancedNodes --> ShapeGroup
+FlowNode3D --> ShapeDelegate
+FlowNode3D --> NodeLabel
+FlowNode3D --> SelectionWireframe
+FlowNode3D --> ResizeHandles
+FlowNode3D --> PortHandles
+
+ShapeDelegate -->|box| box
+ShapeDelegate -->|sphere| sphere
+ShapeDelegate -->|diamond| diamond
+ShapeDelegate -->|其他| roundedBox
+ShapeGroup -->|geometry| box
+ShapeGroup -->|geometry| sphere
+ShapeGroup -->|geometry| cylinder
+ShapeGroup -->|geometry| cone

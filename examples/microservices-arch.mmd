@@ -1,0 +1,50 @@
+flowchart TD
+
+subgraph Client Layer
+  Web[Web App]
+  Mobile[Mobile App]
+  Admin[Admin Panel]
+end
+
+subgraph API Gateway
+  GW(API Gateway)
+  Auth{Auth Service}
+  RateLimit[Rate Limiter]
+end
+
+subgraph Business Services
+  UserSvc[User Service]
+  OrderSvc[Order Service]
+  PaySvc[Payment Service]
+  NotifySvc[Notification Service]
+  SearchSvc[Search Service]
+end
+
+subgraph Data Layer
+  UserDB[(User DB)]
+  OrderDB[(Order DB)]
+  Redis[(Redis Cache)]
+  ES[(Elasticsearch)]
+  MQ[Message Queue]
+end
+
+Web --> GW
+Mobile --> GW
+Admin --> GW
+
+GW --> Auth
+GW --> RateLimit
+Auth -->|authenticated| UserSvc
+Auth -->|authenticated| OrderSvc
+Auth -->|authenticated| PaySvc
+Auth -->|authenticated| SearchSvc
+
+UserSvc --> UserDB
+UserSvc --> Redis
+OrderSvc --> OrderDB
+OrderSvc -->|payment request| PaySvc
+PaySvc -->|notify| NotifySvc
+NotifySvc --> MQ
+OrderSvc --> MQ
+SearchSvc --> ES
+MQ -.->|async| NotifySvc

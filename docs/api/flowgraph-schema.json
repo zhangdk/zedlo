@@ -1,0 +1,466 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://zedlo.dev/schemas/flowgraph/v2.0.0",
+  "title": "FlowGraph",
+  "description": "Zedlo 3D flow graph data format. Contains logical relationships (layers, nodes, edges) without spatial coordinates. Coordinates are computed by LayoutAlgorithm separately.",
+  "type": "object",
+  "required": ["version", "layers", "nodes", "edges"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "type": "string",
+      "description": "Data format version. Currently '2.0.0'.",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "examples": ["2.0.0"]
+    },
+    "layers": {
+      "type": "array",
+      "description": "Spatial layers. In 3D, layers are rendered as horizontal XZ planes at different Y heights. Layer.zIndex maps to Y-axis position via the layout algorithm.",
+      "items": {
+        "$ref": "#/definitions/Layer"
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "description": "Graph nodes. Each node belongs to a layer and has a 3D shape.",
+      "items": {
+        "$ref": "#/definitions/FlowNode"
+      }
+    },
+    "edges": {
+      "type": "array",
+      "description": "Directed edges connecting nodes. Rendered as quadratic Bezier curves in 3D space.",
+      "items": {
+        "$ref": "#/definitions/FlowEdge"
+      }
+    },
+    "metadata": {
+      "$ref": "#/definitions/GraphMetadata",
+      "description": "Optional graph-level metadata (name, description, author, tags, etc.)."
+    }
+  },
+  "definitions": {
+    "Layer": {
+      "type": "object",
+      "description": "A spatial layer that groups nodes at the same logical level. Rendered as a semi-transparent horizontal plane in 3D.",
+      "required": ["id", "label", "zIndex", "color", "opacity"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the layer. Referenced by FlowNode.layerId.",
+          "minLength": 1,
+          "examples": ["frontend", "services", "data-layer"]
+        },
+        "label": {
+          "type": "string",
+          "description": "Display name shown at the edge of the layer plane using semi-billboard text.",
+          "examples": ["Frontend", "Services", "Data Layer"]
+        },
+        "zIndex": {
+          "type": "number",
+          "description": "Logical ordering value. Higher zIndex = higher Y position in 3D space. The layout algorithm maps this to actual Y coordinates.",
+          "examples": [0, 1, 2]
+        },
+        "color": {
+          "type": "string",
+          "description": "Layer color in CSS format. Applied to the plane material and the label text.",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "examples": ["#6366f1", "#10b981", "#f59e0b"]
+        },
+        "opacity": {
+          "type": "number",
+          "description": "Layer plane opacity (0 to 1). Recommended range: 0.1 to 0.3. The plane uses depthWrite=false to avoid occluding edges.",
+          "minimum": 0,
+          "maximum": 1,
+          "examples": [0.15]
+        },
+        "visible": {
+          "type": "boolean",
+          "description": "Whether the layer plane and its label are visible. Defaults to true.",
+          "default": true
+        },
+        "locked": {
+          "type": "boolean",
+          "description": "Whether the layer is locked (nodes cannot be edited or moved). Defaults to false.",
+          "default": false
+        }
+      }
+    },
+    "FlowNode": {
+      "type": "object",
+      "description": "A node in the flow graph. Represents an entity or step. Rendered as a 3D shape with a billboard text label.",
+      "required": ["id", "label", "layerId", "shape", "color"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the node. Referenced by FlowEdge.source and FlowEdge.target.",
+          "minLength": 1,
+          "examples": ["web-app", "api-gateway", "primary-db"]
+        },
+        "label": {
+          "type": "string",
+          "description": "Display text rendered as a billboard above the node. Auto-hides when camera distance exceeds 25 units.",
+          "examples": ["Web App", "API Gateway", "Primary DB"]
+        },
+        "layerId": {
+          "type": "string",
+          "description": "ID of the layer this node belongs to. Must reference an existing Layer.id.",
+          "minLength": 1,
+          "examples": ["frontend", "services"]
+        },
+        "shape": {
+          "type": "string",
+          "description": "3D shape name. Resolved via shape registry. Built-in shapes: box, sphere, cylinder, diamond, cone, torus, rounded-box, capsule. Unknown shapes fall back to 'box'.",
+          "examples": [
+            "box",
+            "sphere",
+            "cylinder",
+            "diamond",
+            "cone",
+            "torus",
+            "rounded-box",
+            "capsule"
+          ]
+        },
+        "width": {
+          "type": "number",
+          "description": "Width of the node along the X axis. If omitted, determined by the shape's default geometry.",
+          "exclusiveMinimum": 0
+        },
+        "height": {
+          "type": "number",
+          "description": "Height of the node along the Y axis. If omitted, determined by the shape's default geometry.",
+          "exclusiveMinimum": 0
+        },
+        "depth": {
+          "type": "number",
+          "description": "Depth of the node along the Z axis. If omitted, determined by the shape's default geometry.",
+          "exclusiveMinimum": 0
+        },
+        "color": {
+          "type": "string",
+          "description": "Base color of the node material in CSS hex format.",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "examples": ["#818cf8", "#34d399", "#fbbf24"]
+        },
+        "opacity": {
+          "type": "number",
+          "description": "DEPRECATED: Use style.opacity instead. Node opacity (0 to 1). Defaults to 1 (fully opaque).",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 1
+        },
+        "emissive": {
+          "type": "string",
+          "description": "DEPRECATED: Use style.emissive instead. Emissive (self-illumination) color in CSS hex format.",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "examples": ["#10b981", "#f59e0b"]
+        },
+        "emissiveIntensity": {
+          "type": "number",
+          "description": "DEPRECATED: Use style.emissiveIntensity instead. Emissive light intensity.",
+          "minimum": 0,
+          "default": 0.1,
+          "examples": [0.1, 0.2, 0.3]
+        },
+        "style": {
+          "$ref": "#/definitions/NodeStyle",
+          "description": "Visual style bag (recommended). Takes precedence over top-level opacity/emissive/emissiveIntensity fields."
+        },
+        "metadata": {
+          "type": "object",
+          "description": "User-defined metadata. Arbitrary key-value pairs for custom data.",
+          "additionalProperties": true
+        }
+      }
+    },
+    "EdgeStyle": {
+      "type": "object",
+      "description": "Visual style configuration for an edge line.",
+      "additionalProperties": false,
+      "properties": {
+        "lineWidth": {
+          "type": "number",
+          "description": "Line width in pixels. Defaults to 2. Increases by 1.5 on hover.",
+          "exclusiveMinimum": 0,
+          "default": 2,
+          "examples": [1, 2, 3]
+        },
+        "dashArray": {
+          "type": "array",
+          "description": "Dash pattern as [dashSize, gapSize]. If set, the line is rendered as dashed.",
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "examples": [[0.4, 0.2]]
+        }
+      }
+    },
+    "FlowEdge": {
+      "type": "object",
+      "description": "A directed edge connecting two nodes. Rendered as a quadratic Bezier curve in 3D. Cross-layer edges are automatically rendered with dashed lines.",
+      "required": ["id", "source", "target"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the edge.",
+          "minLength": 1,
+          "examples": ["e1", "e2", "edge-web-to-api"]
+        },
+        "source": {
+          "type": "string",
+          "description": "ID of the source node. Must reference an existing FlowNode.id.",
+          "minLength": 1,
+          "examples": ["web-app"]
+        },
+        "target": {
+          "type": "string",
+          "description": "ID of the target node. Must reference an existing FlowNode.id.",
+          "minLength": 1,
+          "examples": ["api-gateway"]
+        },
+        "label": {
+          "type": "string",
+          "description": "Text label displayed as a billboard at the midpoint of the Bezier curve. Useful for describing the connection (e.g., 'HTTPS', 'Async').",
+          "examples": ["HTTPS", "Session", "Sync", "Async"]
+        },
+        "animated": {
+          "type": "boolean",
+          "description": "If true, the edge is rendered with animated dashed lines (flowing effect). Defaults to false.",
+          "default": false
+        },
+        "style": {
+          "$ref": "#/definitions/EdgeStyle",
+          "description": "Optional visual style overrides for the edge line."
+        },
+        "color": {
+          "type": "string",
+          "description": "Edge color in CSS hex format. Defaults to '#94a3b8' (slate-400). Changes to '#ffffff' on hover.",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "default": "#94a3b8",
+          "examples": ["#818cf8", "#34d399", "#fbbf24"]
+        },
+        "sourcePort": {
+          "$ref": "#/definitions/PortDirection",
+          "description": "Direction of the source connection point. If omitted, auto-selects the nearest face."
+        },
+        "targetPort": {
+          "$ref": "#/definitions/PortDirection",
+          "description": "Direction of the target connection point. If omitted, auto-selects the nearest face."
+        },
+        "controlPoints": {
+          "type": "array",
+          "description": "User-defined Bezier curve control points in 3D space. If omitted, computed automatically.",
+          "items": {
+            "$ref": "#/definitions/Vec3"
+          }
+        },
+        "metadata": {
+          "type": "object",
+          "description": "User-defined metadata. Arbitrary key-value pairs for custom data.",
+          "additionalProperties": true
+        }
+      }
+    },
+    "NodeStyle": {
+      "type": "object",
+      "description": "Visual style configuration for a node. Preferred over top-level opacity/emissive fields.",
+      "additionalProperties": false,
+      "properties": {
+        "opacity": {
+          "type": "number",
+          "description": "Node opacity (0 to 1). Defaults to 1.",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 1
+        },
+        "emissive": {
+          "type": "string",
+          "description": "Emissive (self-illumination) color in CSS hex format.",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "default": "#000000"
+        },
+        "emissiveIntensity": {
+          "type": "number",
+          "description": "Emissive light intensity. Default 0, increases on hover (0.25) and selection (0.4).",
+          "minimum": 0,
+          "default": 0
+        }
+      }
+    },
+    "PortDirection": {
+      "type": "string",
+      "description": "Connection point direction on a node's surface. 6 faces of a bounding box.",
+      "enum": ["+x", "-x", "+y", "-y", "+z", "-z"]
+    },
+    "Vec3": {
+      "type": "object",
+      "description": "3D vector with x, y, z components.",
+      "required": ["x", "y", "z"],
+      "additionalProperties": false,
+      "properties": {
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "z": { "type": "number" }
+      }
+    },
+    "GraphMetadata": {
+      "type": "object",
+      "description": "Graph-level metadata for display and organizational purposes.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Human-readable name of the graph."
+        },
+        "description": {
+          "type": "string",
+          "description": "Brief description of the graph content."
+        },
+        "author": {
+          "type": "string",
+          "description": "Author name or identifier."
+        },
+        "tags": {
+          "type": "array",
+          "description": "Classification tags.",
+          "items": { "type": "string" }
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "examples": [
+    {
+      "version": "2.0.0",
+      "layers": [
+        { "id": "frontend", "label": "Frontend", "zIndex": 0, "color": "#6366f1", "opacity": 0.15 },
+        { "id": "services", "label": "Services", "zIndex": 1, "color": "#10b981", "opacity": 0.15 },
+        { "id": "data", "label": "Data Layer", "zIndex": 2, "color": "#f59e0b", "opacity": 0.15 }
+      ],
+      "nodes": [
+        {
+          "id": "web-app",
+          "label": "Web App",
+          "layerId": "frontend",
+          "shape": "box",
+          "color": "#818cf8"
+        },
+        {
+          "id": "mobile-app",
+          "label": "Mobile App",
+          "layerId": "frontend",
+          "shape": "box",
+          "color": "#818cf8"
+        },
+        {
+          "id": "api-gateway",
+          "label": "API Gateway",
+          "layerId": "services",
+          "shape": "diamond",
+          "color": "#34d399",
+          "emissive": "#10b981",
+          "emissiveIntensity": 0.3
+        },
+        {
+          "id": "auth-service",
+          "label": "Auth Service",
+          "layerId": "services",
+          "shape": "box",
+          "color": "#6ee7b7"
+        },
+        {
+          "id": "user-service",
+          "label": "User Service",
+          "layerId": "services",
+          "shape": "box",
+          "color": "#6ee7b7"
+        },
+        {
+          "id": "cache",
+          "label": "Redis Cache",
+          "layerId": "services",
+          "shape": "sphere",
+          "color": "#a7f3d0"
+        },
+        {
+          "id": "primary-db",
+          "label": "Primary DB",
+          "layerId": "data",
+          "shape": "cylinder",
+          "color": "#fbbf24",
+          "emissive": "#f59e0b",
+          "emissiveIntensity": 0.2
+        },
+        {
+          "id": "replica-db",
+          "label": "Replica DB",
+          "layerId": "data",
+          "shape": "cylinder",
+          "color": "#fcd34d"
+        },
+        {
+          "id": "message-queue",
+          "label": "Message Queue",
+          "layerId": "data",
+          "shape": "torus",
+          "color": "#fb923c",
+          "emissive": "#f97316",
+          "emissiveIntensity": 0.15
+        }
+      ],
+      "edges": [
+        {
+          "id": "e1",
+          "source": "web-app",
+          "target": "api-gateway",
+          "label": "HTTPS",
+          "color": "#818cf8"
+        },
+        {
+          "id": "e2",
+          "source": "mobile-app",
+          "target": "api-gateway",
+          "label": "HTTPS",
+          "color": "#818cf8"
+        },
+        { "id": "e3", "source": "api-gateway", "target": "auth-service", "color": "#34d399" },
+        { "id": "e4", "source": "api-gateway", "target": "user-service", "color": "#34d399" },
+        {
+          "id": "e5",
+          "source": "auth-service",
+          "target": "cache",
+          "label": "Session",
+          "color": "#6ee7b7"
+        },
+        {
+          "id": "e6",
+          "source": "user-service",
+          "target": "primary-db",
+          "animated": true,
+          "color": "#fbbf24"
+        },
+        {
+          "id": "e7",
+          "source": "primary-db",
+          "target": "replica-db",
+          "label": "Sync",
+          "color": "#fcd34d"
+        },
+        {
+          "id": "e8",
+          "source": "user-service",
+          "target": "message-queue",
+          "label": "Async",
+          "animated": true,
+          "color": "#fb923c"
+        }
+      ]
+    }
+  ]
+}

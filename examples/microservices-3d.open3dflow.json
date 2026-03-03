@@ -1,0 +1,472 @@
+{
+  "format": "open3dflow-core",
+  "schemaVersion": "1.0.0",
+  "generator": {
+    "name": "Example Editor",
+    "version": "1.0.0"
+  },
+  "createdAt": "2026-03-01T00:00:00.000Z",
+  "updatedAt": "2026-03-01T00:00:00.000Z",
+  "document": {
+    "id": "microservices-3d-sample",
+    "title": "Microservices Platform",
+    "description": "A layered microservices architecture with API gateway, async messaging, data stores, and observability.",
+    "metadata": {
+      "domain": "microservices",
+      "environment": "production"
+    },
+    "layers": [
+      {
+        "id": "client",
+        "label": "Client",
+        "order": 0,
+        "style": {
+          "fill": "#1d4ed8",
+          "opacity": 0.12
+        }
+      },
+      {
+        "id": "edge",
+        "label": "Edge",
+        "order": 1,
+        "style": {
+          "fill": "#0f766e",
+          "opacity": 0.12
+        }
+      },
+      {
+        "id": "services",
+        "label": "Services",
+        "order": 2,
+        "style": {
+          "fill": "#7c3aed",
+          "opacity": 0.12
+        }
+      },
+      {
+        "id": "messaging",
+        "label": "Messaging",
+        "order": 3,
+        "style": {
+          "fill": "#b45309",
+          "opacity": 0.12
+        }
+      },
+      {
+        "id": "data",
+        "label": "Data",
+        "order": 4,
+        "style": {
+          "fill": "#be123c",
+          "opacity": 0.12
+        }
+      },
+      {
+        "id": "observability",
+        "label": "Observability",
+        "order": 5,
+        "style": {
+          "fill": "#374151",
+          "opacity": 0.12
+        }
+      }
+    ],
+    "nodes": [
+      {
+        "id": "web-app",
+        "type": "service",
+        "label": "Web App",
+        "layer": "client",
+        "shapeRef": "core/box",
+        "size": { "x": 2.4, "y": 1.1, "z": 1.2 },
+        "ports": [
+          { "id": "https-out", "direction": "out", "side": "+x" }
+        ],
+        "style": {
+          "fill": "#2563eb"
+        }
+      },
+      {
+        "id": "api-gateway",
+        "type": "gateway",
+        "label": "API Gateway",
+        "layer": "edge",
+        "shapeRef": "core/diamond",
+        "fallbackShapeRef": "core/box",
+        "size": { "x": 2.2, "y": 1.2, "z": 1.2 },
+        "ports": [
+          { "id": "https-in", "direction": "in", "side": "-x" },
+          { "id": "auth-out", "direction": "out", "side": "+x" },
+          { "id": "user-out", "direction": "out", "side": "+z" },
+          { "id": "order-out", "direction": "out", "side": "-z" }
+        ],
+        "style": {
+          "fill": "#0f766e"
+        }
+      },
+      {
+        "id": "auth-service",
+        "type": "service",
+        "label": "Auth Service",
+        "layer": "services",
+        "shapeRef": "core/box",
+        "size": { "x": 2.0, "y": 1.0, "z": 1.0 },
+        "ports": [
+          { "id": "api-in", "direction": "in", "side": "-x" },
+          { "id": "db-out", "direction": "out", "side": "+x" },
+          { "id": "audit-out", "direction": "out", "side": "+z" }
+        ],
+        "style": {
+          "fill": "#7c3aed"
+        }
+      },
+      {
+        "id": "user-service",
+        "type": "service",
+        "label": "User Service",
+        "layer": "services",
+        "shapeRef": "core/box",
+        "size": { "x": 2.0, "y": 1.0, "z": 1.0 },
+        "ports": [
+          { "id": "api-in", "direction": "in", "side": "-x" },
+          { "id": "db-out", "direction": "out", "side": "+x" },
+          { "id": "cache-out", "direction": "out", "side": "+z" },
+          { "id": "events-out", "direction": "out", "side": "-z" }
+        ],
+        "style": {
+          "fill": "#8b5cf6"
+        }
+      },
+      {
+        "id": "order-service",
+        "type": "service",
+        "label": "Order Service",
+        "layer": "services",
+        "shapeRef": "core/box",
+        "size": { "x": 2.1, "y": 1.0, "z": 1.0 },
+        "ports": [
+          { "id": "api-in", "direction": "in", "side": "-x" },
+          { "id": "db-out", "direction": "out", "side": "+x" },
+          { "id": "events-out", "direction": "out", "side": "-z" }
+        ],
+        "style": {
+          "fill": "#6d28d9"
+        }
+      },
+      {
+        "id": "event-bus",
+        "type": "queue",
+        "label": "Event Bus",
+        "layer": "messaging",
+        "shapeRef": "core/cylinder",
+        "fallbackShapeRef": "core/box",
+        "size": { "x": 1.8, "y": 1.2, "z": 1.8 },
+        "ports": [
+          { "id": "ingest", "direction": "in", "side": "-x" },
+          { "id": "fanout", "direction": "out", "side": "+x" }
+        ],
+        "style": {
+          "fill": "#d97706"
+        }
+      },
+      {
+        "id": "auth-db",
+        "type": "database",
+        "label": "Auth DB",
+        "layer": "data",
+        "shapeRef": "core/cylinder",
+        "fallbackShapeRef": "core/box",
+        "size": { "x": 1.8, "y": 1.2, "z": 1.8 },
+        "ports": [
+          { "id": "write-in", "direction": "in", "side": "-x" }
+        ],
+        "style": {
+          "fill": "#e11d48"
+        }
+      },
+      {
+        "id": "user-db",
+        "type": "database",
+        "label": "User DB",
+        "layer": "data",
+        "shapeRef": "core/cylinder",
+        "fallbackShapeRef": "core/box",
+        "size": { "x": 1.8, "y": 1.2, "z": 1.8 },
+        "ports": [
+          { "id": "write-in", "direction": "in", "side": "-x" }
+        ],
+        "style": {
+          "fill": "#fb7185"
+        }
+      },
+      {
+        "id": "order-db",
+        "type": "database",
+        "label": "Order DB",
+        "layer": "data",
+        "shapeRef": "core/cylinder",
+        "fallbackShapeRef": "core/box",
+        "size": { "x": 1.8, "y": 1.2, "z": 1.8 },
+        "ports": [
+          { "id": "write-in", "direction": "in", "side": "-x" }
+        ],
+        "style": {
+          "fill": "#be123c"
+        }
+      },
+      {
+        "id": "redis-cache",
+        "type": "storage",
+        "label": "Redis Cache",
+        "layer": "data",
+        "shapeRef": "core/capsule",
+        "fallbackShapeRef": "core/box",
+        "size": { "x": 2.0, "y": 0.9, "z": 1.0 },
+        "ports": [
+          { "id": "cache-in", "direction": "in", "side": "-x" }
+        ],
+        "style": {
+          "fill": "#f43f5e"
+        }
+      },
+      {
+        "id": "metrics-stack",
+        "type": "external",
+        "label": "Metrics Stack",
+        "layer": "observability",
+        "shapeRef": "core/rounded-box",
+        "fallbackShapeRef": "core/box",
+        "size": { "x": 2.4, "y": 1.0, "z": 1.2 },
+        "ports": [
+          { "id": "ingest", "direction": "in", "side": "-x" }
+        ],
+        "style": {
+          "fill": "#4b5563"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "edge-web-gateway",
+        "type": "request",
+        "source": { "node": "web-app", "port": "https-out" },
+        "target": { "node": "api-gateway", "port": "https-in" },
+        "label": "HTTPS",
+        "directed": true,
+        "style": {
+          "stroke": "#60a5fa"
+        }
+      },
+      {
+        "id": "edge-gateway-auth",
+        "type": "request",
+        "source": { "node": "api-gateway", "port": "auth-out" },
+        "target": { "node": "auth-service", "port": "api-in" },
+        "label": "JWT Verify",
+        "directed": true
+      },
+      {
+        "id": "edge-gateway-user",
+        "type": "request",
+        "source": { "node": "api-gateway", "port": "user-out" },
+        "target": { "node": "user-service", "port": "api-in" },
+        "label": "Profile Query",
+        "directed": true
+      },
+      {
+        "id": "edge-gateway-order",
+        "type": "request",
+        "source": { "node": "api-gateway", "port": "order-out" },
+        "target": { "node": "order-service", "port": "api-in" },
+        "label": "Place Order",
+        "directed": true
+      },
+      {
+        "id": "edge-auth-db",
+        "type": "dependency",
+        "source": { "node": "auth-service", "port": "db-out" },
+        "target": { "node": "auth-db", "port": "write-in" },
+        "label": "User Credentials",
+        "directed": true
+      },
+      {
+        "id": "edge-user-db",
+        "type": "dependency",
+        "source": { "node": "user-service", "port": "db-out" },
+        "target": { "node": "user-db", "port": "write-in" },
+        "label": "User Profile",
+        "directed": true
+      },
+      {
+        "id": "edge-order-db",
+        "type": "dependency",
+        "source": { "node": "order-service", "port": "db-out" },
+        "target": { "node": "order-db", "port": "write-in" },
+        "label": "Order Record",
+        "directed": true
+      },
+      {
+        "id": "edge-user-cache",
+        "type": "dependency",
+        "source": { "node": "user-service", "port": "cache-out" },
+        "target": { "node": "redis-cache", "port": "cache-in" },
+        "label": "Profile Cache",
+        "directed": true
+      },
+      {
+        "id": "edge-user-events",
+        "type": "event",
+        "source": { "node": "user-service", "port": "events-out" },
+        "target": { "node": "event-bus", "port": "ingest" },
+        "label": "UserUpdated",
+        "directed": true,
+        "routing": {
+          "hint": "prefer-curved"
+        }
+      },
+      {
+        "id": "edge-order-events",
+        "type": "event",
+        "source": { "node": "order-service", "port": "events-out" },
+        "target": { "node": "event-bus", "port": "ingest" },
+        "label": "OrderPlaced",
+        "directed": true,
+        "routing": {
+          "hint": "prefer-curved"
+        }
+      },
+      {
+        "id": "edge-auth-metrics",
+        "type": "event",
+        "source": { "node": "auth-service", "port": "audit-out" },
+        "target": { "node": "metrics-stack", "port": "ingest" },
+        "label": "Audit Metrics",
+        "directed": true
+      },
+      {
+        "id": "edge-bus-metrics",
+        "type": "event",
+        "source": { "node": "event-bus", "port": "fanout" },
+        "target": { "node": "metrics-stack", "port": "ingest" },
+        "label": "Streaming Metrics",
+        "directed": true
+      }
+    ],
+    "groups": [
+      {
+        "id": "core-domain",
+        "type": "cluster",
+        "label": "Core Domain",
+        "members": [
+          "auth-service",
+          "user-service",
+          "order-service",
+          "auth-db",
+          "user-db",
+          "order-db"
+        ],
+        "style": {
+          "stroke": "#a78bfa"
+        }
+      }
+    ],
+    "annotations": [
+      {
+        "id": "note-async",
+        "type": "note",
+        "text": "Domain events are emitted asynchronously through the event bus.",
+        "anchor": {
+          "edge": "edge-order-events"
+        },
+        "style": {
+          "fill": "#111827"
+        }
+      }
+    ]
+  },
+  "scene": {
+    "coordinateSystem": "right-handed-y-up",
+    "unit": "world",
+    "layout": {
+      "algorithm": "core/hierarchical",
+      "version": "1.0.0"
+    },
+    "nodeTransforms": {
+      "web-app": {
+        "position": { "x": -8, "y": 0, "z": 0 }
+      },
+      "api-gateway": {
+        "position": { "x": -4, "y": 4, "z": 0 }
+      },
+      "auth-service": {
+        "position": { "x": 0, "y": 8, "z": 4 }
+      },
+      "user-service": {
+        "position": { "x": 0, "y": 8, "z": 0 }
+      },
+      "order-service": {
+        "position": { "x": 0, "y": 8, "z": -4 }
+      },
+      "event-bus": {
+        "position": { "x": 4, "y": 12, "z": -2 }
+      },
+      "auth-db": {
+        "position": { "x": 8, "y": 16, "z": 4 }
+      },
+      "user-db": {
+        "position": { "x": 8, "y": 16, "z": 0 }
+      },
+      "order-db": {
+        "position": { "x": 8, "y": 16, "z": -4 }
+      },
+      "redis-cache": {
+        "position": { "x": 6, "y": 16, "z": 2 }
+      },
+      "metrics-stack": {
+        "position": { "x": 10, "y": 20, "z": -1 }
+      }
+    },
+    "layerTransforms": {
+      "client": {
+        "position": { "x": 0, "y": 0, "z": 0 }
+      },
+      "edge": {
+        "position": { "x": 0, "y": 4, "z": 0 }
+      },
+      "services": {
+        "position": { "x": 0, "y": 8, "z": 0 }
+      },
+      "messaging": {
+        "position": { "x": 0, "y": 12, "z": 0 }
+      },
+      "data": {
+        "position": { "x": 0, "y": 16, "z": 0 }
+      },
+      "observability": {
+        "position": { "x": 0, "y": 20, "z": 0 }
+      }
+    },
+    "views": [
+      {
+        "id": "default",
+        "label": "Default View",
+        "camera": {
+          "projection": "perspective",
+          "position": { "x": 18, "y": 14, "z": 22 },
+          "target": { "x": 2, "y": 10, "z": 0 },
+          "fov": 50
+        }
+      },
+      {
+        "id": "service-focus",
+        "label": "Service Layer Focus",
+        "camera": {
+          "projection": "perspective",
+          "position": { "x": 10, "y": 10, "z": 12 },
+          "target": { "x": 0, "y": 8, "z": 0 },
+          "fov": 42
+        }
+      }
+    ]
+  }
+}

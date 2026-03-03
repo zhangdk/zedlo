@@ -1,0 +1,125 @@
+.onboarding-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  /* 背景由 spotlight box-shadow 提供，overlay 本身透明 */
+}
+
+.onboarding-spotlight {
+  position: fixed;
+  border-radius: 6px;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55);
+  z-index: 10001;
+  pointer-events: none;
+  transition:
+    top 0.3s ease,
+    left 0.3s ease,
+    width 0.3s ease,
+    height 0.3s ease;
+}
+
+/* 目标元素不存在时的全屏半透明兜底 */
+.onboarding-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+
+.onboarding-card {
+  position: fixed;
+  z-index: 10002;
+  width: 320px;
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 20px;
+  color: #e2e8f0;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  animation: onboarding-fadein 0.2s ease;
+}
+
+@keyframes onboarding-fadein {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.onboarding-card__step {
+  font-size: 12px;
+  color: #64748b;
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+.onboarding-card__title {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0 0 8px;
+  color: #f1f5f9;
+}
+
+.onboarding-card__desc {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #94a3b8;
+  margin: 0 0 16px;
+}
+
+.onboarding-card__actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.onboarding-card__nav {
+  display: flex;
+  gap: 8px;
+}
+
+.onboarding-card__skip {
+  background: none;
+  border: none;
+  color: #64748b;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 4px 0;
+}
+
+.onboarding-card__skip:hover {
+  color: #94a3b8;
+}
+
+.onboarding-card__prev {
+  background: #334155;
+  border: none;
+  color: #e2e8f0;
+  font-size: 13px;
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.onboarding-card__prev:hover {
+  background: #475569;
+}
+
+.onboarding-card__next {
+  background: #3b82f6;
+  border: none;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 6px 18px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.onboarding-card__next:hover {
+  background: #2563eb;
+}
