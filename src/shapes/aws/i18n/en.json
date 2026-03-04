@@ -1,0 +1,38 @@
+{
+  "shapePack": {
+    "aws": {
+      "name": "AWS Architecture",
+      "compute": "Compute",
+      "storage": "Storage",
+      "database": "Database",
+      "network": "Networking",
+      "messaging": "Messaging",
+      "security": "Security",
+      "analytics": "Analytics",
+      "container": "Container"
+    }
+  },
+  "shapePanel": {
+    "aws-ec2": "EC2",
+    "aws-lambda": "Lambda",
+    "aws-ecs": "ECS",
+    "aws-fargate": "Fargate",
+    "aws-s3": "S3",
+    "aws-ebs": "EBS",
+    "aws-efs": "EFS",
+    "aws-rds": "RDS",
+    "aws-dynamodb": "DynamoDB",
+    "aws-elasticache": "ElastiCache",
+    "aws-vpc": "VPC",
+    "aws-alb": "ALB",
+    "aws-cloudfront": "CloudFront",
+    "aws-route53": "Route 53",
+    "aws-sqs": "SQS",
+    "aws-sns": "SNS",
+    "aws-eventbridge": "EventBridge",
+    "aws-iam": "IAM",
+    "aws-waf": "WAF",
+    "aws-kinesis": "Kinesis",
+    "aws-eks": "EKS"
+  }
+}

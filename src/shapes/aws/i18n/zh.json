@@ -1,0 +1,38 @@
+{
+  "shapePack": {
+    "aws": {
+      "name": "AWS 架构",
+      "compute": "计算",
+      "storage": "存储",
+      "database": "数据库",
+      "network": "网络",
+      "messaging": "消息",
+      "security": "安全",
+      "analytics": "分析",
+      "container": "容器"
+    }
+  },
+  "shapePanel": {
+    "aws-ec2": "EC2 实例",
+    "aws-lambda": "Lambda",
+    "aws-ecs": "ECS",
+    "aws-fargate": "Fargate",
+    "aws-s3": "S3 存储桶",
+    "aws-ebs": "EBS 磁盘",
+    "aws-efs": "EFS 文件系统",
+    "aws-rds": "RDS 数据库",
+    "aws-dynamodb": "DynamoDB",
+    "aws-elasticache": "ElastiCache",
+    "aws-vpc": "VPC 网络",
+    "aws-alb": "ALB 负载均衡",
+    "aws-cloudfront": "CloudFront CDN",
+    "aws-route53": "Route 53 DNS",
+    "aws-sqs": "SQS 队列",
+    "aws-sns": "SNS 通知",
+    "aws-eventbridge": "EventBridge",
+    "aws-iam": "IAM 身份",
+    "aws-waf": "WAF 防火墙",
+    "aws-kinesis": "Kinesis 数据流",
+    "aws-eks": "EKS 集群"
+  }
+}

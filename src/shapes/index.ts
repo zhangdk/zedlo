@@ -171,11 +171,7 @@ const builtinPack: ShapePackManifest = {
 
 registerShapePack(builtinPack);
 
-// ─── 注册外部包的懒加载器 ────────────────────────────────────
+// ─── 注册 AWS 形状包 ────────────────────────────────────
 
-registerShapePackLoader({
-  id: 'aws',
-  nameKey: 'shapePack.aws.name',
-  load: () =>
-    import('@zedlo/shape-pack-aws').then((m) => m.awsShapePack as unknown as ShapePackManifest),
-});
+import { awsShapePack } from './aws';
+registerShapePack(awsShapePack);

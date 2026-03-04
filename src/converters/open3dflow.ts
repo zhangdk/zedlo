@@ -5,8 +5,8 @@
  */
 
 export {
-  toOpen3DFlow,
-  fromOpen3DFlow,
+  toOpen3DFlowCore as toOpen3DFlow,
+  fromOpen3DFlowCore as fromOpen3DFlow,
   toOpen3DFlowPackage,
   fromOpen3DFlowPackage,
 } from '../open3dflow/converters';
